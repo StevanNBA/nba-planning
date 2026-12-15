@@ -42,7 +42,7 @@ nav a[aria-current=page]{border-color:var(--wa)}
  <p class="sub">Fougères et Vern : qui est où chaque jour, renforts, congés et demandes d'absence.</p>
  <div class="kpis" id="kpis" hidden></div>
  <p id="sync">Chargement…</p>
- <p id="me" hidden><span id="me-t"></span> <button type="button" class="lnk" id="logout">Se déconnecter</button></p>
+ <p id="me" hidden><span id="me-t"></span> · <button type="button" class="lnk" id="pwbtn">Changer mon mot de passe</button> · <button type="button" class="lnk" id="logout">Se déconnecter</button></p>
 </div></header>
 <nav aria-label="Vues" hidden><div class="wrap">
  <a href="#planning">Planning</a><a href="#couverture">Couverture</a><a href="#conges">Congés et demandes</a><a href="#regles">Règles</a>
@@ -91,16 +91,19 @@ table.grid{border-collapse:separate;border-spacing:4px;width:100%;min-width:760p
 </style>
 <style>
 .gate{max-width:520px}.gate h2{margin-bottom:8px}.gate input{width:100%;min-height:48px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:light-dark(#fff,#1c1512);margin:6px 0 12px}
-.gate label{font-weight:600;font-size:14px}.gate p{margin:6px 0}
+.gate label{font-weight:600;font-size:14px}.gate p{margin:6px 0}.gate .first{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;font-size:15px}
 </style>
 <section class="band" id="gate" hidden><div class="wrap"><div class="panel gate">
  <div id="g-setup" hidden><h2>Planning pas encore relié</h2><p>Renseignez l’adresse du projet Supabase et sa clé publique dans le fichier config.js du dépôt, comme indiqué dans le README.</p></div>
- <form id="g-mail" hidden><h2>Connexion</h2><p>Entrez votre adresse e-mail : vous recevrez un lien de connexion, valable une fois.</p>
-  <label for="g-e">Adresse e-mail</label><input type="email" id="g-e" autocomplete="email" required>
-  <button class="btn p" id="g-go">Recevoir le lien</button></form>
- <form id="g-code" hidden><h2>Vérifiez vos e-mails</h2><p id="g-sent"></p><p>Ouvrez le lien sur cet appareil. Si l’e-mail contient un code, vous pouvez aussi le saisir ici.</p>
+ <form id="g-mail" hidden><h2>Connexion</h2><p>Entrez votre adresse e-mail et votre mot de passe.</p>
+  <label for="g-e">Adresse e-mail</label><input type="email" id="g-e" autocomplete="username" required>
+  <label for="g-p">Mot de passe</label><input type="password" id="g-p" autocomplete="current-password" required>
+  <button class="btn p" id="g-go">Se connecter</button>
+  <div class="first"><p><b>Première connexion ou mot de passe oublié ?</b> Entrez votre adresse ci-dessus, puis recevez un lien pour choisir votre mot de passe.</p>
+  <button type="button" class="btn" id="g-link">Recevoir le lien</button></div></form>
+ <form id="g-code" hidden><h2>Vérifiez vos e-mails</h2><p id="g-sent"></p><p>Ouvrez le lien sur cet appareil : vous pourrez ensuite choisir votre mot de passe. Si l’e-mail contient un code, vous pouvez aussi le saisir ici.</p>
   <label for="g-c">Code reçu</label><input id="g-c" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
-  <div class="row"><button class="btn p">Valider le code</button><button type="button" class="btn" id="g-back">Changer d’adresse</button></div></form>
+  <div class="row"><button class="btn p">Valider le code</button><button type="button" class="btn" id="g-back">Retour</button></div></form>
  <div id="g-deny" hidden><h2>Accès non autorisé</h2><p id="g-deny-t"></p><p>Demandez à un responsable de vous ajouter dans Règles, puis reconnectez-vous.</p><button type="button" class="btn" id="g-out">Se déconnecter</button></div>
  <p id="g-msg" class="key" style="margin-top:10px"></p>
 </div></div></section>
@@ -237,7 +240,7 @@ ol.rules{padding-left:22px}ol.rules li{margin:6px 0}
     <li>Le responsable valide les demandes chaque lundi et regarde la vue Couverture des quatre semaines suivantes.</li>
    </ol></div>
   <div class="panel"><h3>Membres</h3>
-   <p class="key" style="margin-top:6px">Adresses autorisées à se connecter. Les responsables valident les demandes et changent les règles.</p>
+   <p class="key" style="margin-top:6px">Adresses autorisées à se connecter. À sa première connexion, chacun reçoit un lien pour choisir son mot de passe. Les responsables valident les demandes et changent les règles.</p>
    <div id="mem-list"></div>
    <form id="mem-f" class="mem-f"><input type="email" id="mem-e" placeholder="Adresse e-mail" aria-label="Adresse e-mail" required><input id="mem-n" placeholder="Prénom" aria-label="Prénom" required><select id="mem-r" aria-label="Rôle"><option value="member">Commercial</option><option value="admin">Responsable</option></select><button class="btn p">Ajouter</button></form>
   </div>
@@ -263,6 +266,11 @@ dialog input{width:100%;min-height:44px;font-size:16px;border:1.5px solid var(--
  <label for="dlg-n">Note (échange, rendez-vous…)</label><input id="dlg-n" maxlength="120">
  <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="dlg-x" type="button">Fermer</button></div>
 </dialog>
+<dialog id="pw"><form id="pw-f"><h3 id="pw-t">Changer mon mot de passe</h3><p id="pw-p">8 caractères minimum.</p>
+ <label for="pw-1">Nouveau mot de passe</label><input type="password" id="pw-1" autocomplete="new-password" required>
+ <label for="pw-2">Confirmer</label><input type="password" id="pw-2" autocomplete="new-password" required>
+ <p id="pw-m" style="color:var(--ba)"></p>
+ <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="pw-x">Annuler</button><button class="btn p">Enregistrer</button></div></form></dialog>
 <div id="toast" role="status" hidden><span id="toast-t"></span><button id="toast-u" type="button">Annuler</button></div>
 
 <script src="config.js"></script>
@@ -740,7 +748,7 @@ $('#set-ok').onclick=saveSettings;
 $('#mem-f').onsubmit=async e=>{e.preventDefault();const email=$('#mem-e').value.trim().toLowerCase(),name=$('#mem-n').value.trim(),role=$('#mem-r').value;
  if(!email||!name)return;const r=await sb.from('members').upsert({email,name,role});
  if(r.error){toast('Ajout impossible : réservé aux responsables.');return}
- $('#mem-e').value='';$('#mem-n').value='';await loadMembers();renderMembers();toast(`${name} peut maintenant se connecter avec ${email}.`)};
+ $('#mem-e').value='';$('#mem-n').value='';await loadMembers();renderMembers();toast(`${name} est ajouté : à sa première connexion, il recevra un lien pour choisir son mot de passe.`)};
 $('#mem-list').onclick=async e=>{const b=e.target.closest('[data-mr]');if(!b)return;const email=b.dataset.mr;
  const r=await sb.from('members').delete().eq('email',email);if(r.error){toast('Suppression impossible.');return}await loadMembers();renderMembers();toast('Accès retiré pour '+email+'.')};
 $('#add-f').onsubmit=async e=>{e.preventDefault();const n=$('#add-n').value.trim();if(!n)return;const site=$('#add-s').value;
@@ -781,19 +789,38 @@ async function start(session){
  await loadMembers();const m=MEM.find(x=>x.email===email);
  if(!m){gate('deny');$('#g-deny-t').textContent=`L’adresse ${email} n’est pas dans l’équipe du planning.`;return}
  canW=true;canA=m.role==='admin';gate(null);route();await reload();subscribe();
+ if(askPw)openPw(true);
 }
-$('#g-mail').onsubmit=async e=>{e.preventDefault();const email=$('#g-e').value.trim().toLowerCase();if(!email)return;
- $('#g-go').disabled=true;$('#g-msg').textContent='Vérification…';
+$('#g-mail').onsubmit=async e=>{e.preventDefault();const email=$('#g-e').value.trim().toLowerCase(),password=$('#g-p').value;if(!email||!password)return;
+ $('#g-go').disabled=true;$('#g-msg').textContent='Connexion…';
+ const r=await sb.auth.signInWithPassword({email,password});$('#g-go').disabled=false;
+ if(r.error){$('#g-msg').textContent=/invalid|credentials/i.test(r.error.message||'')?'Adresse ou mot de passe incorrect.':/rate|limit/i.test(r.error.message||'')?'Trop d’essais : patientez quelques minutes.':'Connexion impossible : '+r.error.message;return}
+ $('#g-p').value='';$('#g-msg').textContent=''};
+let askPw=/type=(magiclink|signup|recovery|invite)/.test(location.hash);
+function openPw(first){$('#pw-1').value=$('#pw-2').value='';$('#pw-m').textContent='';
+ $('#pw-t').textContent=first?'Choisissez votre mot de passe':'Changer mon mot de passe';
+ $('#pw-p').textContent=first?'Vous l’utiliserez ensuite pour vous connecter, sans lien par e-mail. 8 caractères minimum.':'8 caractères minimum.';
+ $('#pw-x').textContent=first?'Plus tard':'Annuler';if(!$('#pw').open)$('#pw').showModal()}
+$('#pwbtn').onclick=()=>openPw(false);
+$('#g-link').onclick=async()=>{const email=$('#g-e').value.trim().toLowerCase();
+ if(!email||!$('#g-e').checkValidity()){$('#g-msg').textContent='Entrez d’abord votre adresse e-mail.';$('#g-e').focus();return}
+ $('#g-link').disabled=true;$('#g-msg').textContent='Vérification…';
  const ok=await sb.rpc('email_allowed',{e:email});
- if(!ok.error&&ok.data===false){$('#g-go').disabled=false;$('#g-msg').textContent='Cette adresse n’est pas dans l’équipe du planning. Demandez à un responsable de vous ajouter.';return}
+ if(!ok.error&&ok.data===false){$('#g-link').disabled=false;$('#g-msg').textContent='Cette adresse n’est pas dans l’équipe du planning. Demandez à un responsable de vous ajouter.';return}
  const r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
- $('#g-go').disabled=false;
- if(r.error){$('#g-msg').textContent=/rate|limit/i.test(r.error.message||'')?'Trop de demandes de lien : patientez quelques minutes.':'Envoi impossible : '+r.error.message;return}
- $('#g-sent').textContent='Un lien de connexion a été envoyé à '+email+'.';gate('code')};
+ $('#g-link').disabled=false;
+ if(r.error){$('#g-msg').textContent=/rate|limit|seconds/i.test(r.error.message||'')?'Un lien vient déjà d’être envoyé : patientez une minute.':'Envoi impossible : '+r.error.message;return}
+ $('#g-sent').textContent='Un lien a été envoyé à '+email+'.';gate('code')};
 $('#g-code').onsubmit=async e=>{e.preventDefault();const token=$('#g-c').value.trim();if(!token)return;
- const r=await sb.auth.verifyOtp({email:$('#g-e').value.trim().toLowerCase(),token,type:'email'});
- if(r.error)$('#g-msg').textContent='Code invalide ou expiré : redemandez un lien.'};
+ askPw=true;const r=await sb.auth.verifyOtp({email:$('#g-e').value.trim().toLowerCase(),token,type:'email'});
+ if(r.error){askPw=false;$('#g-msg').textContent='Code invalide ou expiré : redemandez un lien.'}};
 $('#g-back').onclick=()=>gate('mail');
+$('#pw-x').onclick=()=>$('#pw').close();
+$('#pw-f').onsubmit=async e=>{e.preventDefault();const a=$('#pw-1').value,b=$('#pw-2').value,m=t=>{$('#pw-m').textContent=t};
+ if(a.length<8)return m('8 caractères minimum.');if(a!==b)return m('Les deux mots de passe sont différents.');
+ const r=await sb.auth.updateUser({password:a});
+ if(r.error)return m(/same|different/i.test(r.error.message||'')?'Choisissez un mot de passe différent de l’actuel.':'Changement impossible : '+r.error.message);
+ $('#pw').close();askPw=false;toast('Mot de passe enregistré : connectez-vous désormais avec votre adresse et ce mot de passe.')};
 const out=async()=>{await sb.auth.signOut();location.reload()};
 $('#logout').onclick=out;$('#g-out').onclick=out;
 (()=>{

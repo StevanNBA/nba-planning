@@ -4,16 +4,16 @@ Planning partagé de présence des commerciaux sur deux points de vente : grille
 
 - Page statique (`index.html`) publiée par GitHub Pages.
 - Données dans Supabase, mises à jour en direct entre les écrans ouverts.
-- Connexion par lien envoyé par e-mail, réservée aux adresses ajoutées dans **Règles > Membres**.
+- Connexion par adresse e-mail et mot de passe, réservée aux adresses ajoutées dans **Règles > Membres**. À la première connexion (ou en cas d'oubli), chacun reçoit un lien unique pour choisir son mot de passe.
 - Aucune donnée personnelle dans ce dépôt : l'équipe, les calendriers et le planning sont dans la base.
 
 ## Mise en place
 
 0. **Dépôt** : créer le dépôt public `nba-planning` sur GitHub et y déposer `index.html`, `config.js`, `README.md` et le dossier `supabase/`.
 1. **Supabase** : créer un projet (région Europe), puis dans *SQL Editor* exécuter `supabase/setup.sql`, puis le fichier de données initiales fourni à part (gardé hors du dépôt), après y avoir mis les adresses des responsables.
-2. **E-mails** : dans *Authentication > Emails > SMTP Settings*, activer un SMTP personnalisé (Brevo gratuit, ou la messagerie de l'entreprise). Sans cela, Supabase n'envoie les liens qu'aux membres de l'équipe Supabase, 2 par heure.
+2. **E-mails** : dans *Authentication > Emails > SMTP Settings*, activer un SMTP personnalisé (Brevo par exemple). Il sert uniquement au lien de première connexion et de mot de passe oublié. Laisser « Allow new users to sign up » activé : c'est ce lien qui crée le compte.
 3. **Adresse du site** : dans *Authentication > URL Configuration*, mettre l'adresse GitHub Pages dans *Site URL* et dans *Redirect URLs*.
-4. **Facultatif** : dans le modèle d'e-mail *Magic Link*, ajouter `{{ .Token }}` pour que le message contienne aussi un code à saisir (pratique sur téléphone).
+4. **Facultatif** : dans les modèles d'e-mail *Magic Link* et *Confirm signup*, ajouter `{{ .Token }}` pour que le message contienne aussi un code à saisir, et un objet du type « Choisissez votre mot de passe – Planning ».
 5. **config.js** : renseigner `url` et `key` (clé *anon* ou *publishable*, jamais la clé *service_role*).
 6. **GitHub Pages** : *Settings > Pages > Build and deployment*, source *Deploy from a branch*, branche `main`, dossier `/ (root)`.
 
